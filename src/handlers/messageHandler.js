@@ -85,8 +85,12 @@ async function sendNextQuestion(chatId, sessionId) {
 
   if (isGeral) {
     const generated = await openaiService.generateObjectiveQuestion(conhecimento.tema);
+    const alternativasEmbaralhadas = generated.alternativas
+      .map(a => ({ a, sort: Math.random() }))
+      .sort((x, y) => x.sort - y.sort)
+      .map(({ a }) => a);
     perguntaId = await quizService.saveGeneratedQuestion(
-      sessionId, session.conhecimento_id, generated.enunciado, 'objetiva', generated.alternativas, current, generated.explicacao
+      sessionId, session.conhecimento_id, generated.enunciado, 'objetiva', alternativasEmbaralhadas, current, generated.explicacao
     );
     enunciado = generated.enunciado;
   } else {
