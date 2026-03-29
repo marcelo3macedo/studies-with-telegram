@@ -107,11 +107,13 @@ async function sendNextQuestion(chatId, sessionId) {
 
   if (isGeral) {
     const alternatives = await quizService.getAlternatives(perguntaId);
-    const keyboard = alternatives.map(a => ([{
-      text: a.descricao,
+    const labels = ['A', 'B', 'C', 'D'];
+    const altText = alternatives.map((a, i) => `${labels[i]}) ${a.descricao}`).join('\n');
+    const keyboard = [alternatives.map((a, i) => ({
+      text: labels[i],
       callback_data: `alternativa:${a.id}:${perguntaId}:${sessionId}`,
-    }]));
-    return tg.sendMessage(chatId, `${progress}❓ <b>${enunciado}</b>`, {
+    }))];
+    return tg.sendMessage(chatId, `${progress}❓ <b>${enunciado}</b>\n\n${altText}`, {
       reply_markup: { inline_keyboard: keyboard },
     });
   }
